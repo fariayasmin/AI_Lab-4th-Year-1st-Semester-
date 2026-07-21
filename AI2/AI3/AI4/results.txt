@@ -1,0 +1,68 @@
+MDP built: 1080 states, 4 actions, gamma = 0.95
+========================================================================
+EXPERIMENT 1 — Value Iteration vs Q-learning (main comparison)
+========================================================================
+Value Iteration : 258 iterations, 0.86 s
+Q-learning      : 10000 episodes x 5 seeds, 7.59 s per seed
+
+metric (per day)              VI   QL mean   QL std
+reward                    -1.566    -1.755    0.034
+cost                       1.931     2.026    0.040
+revenue                    0.656     0.601    0.005
+bought                     8.238     7.843    0.037
+sold                       4.584     4.214    0.038
+solar_util                 0.722     0.745    0.002
+grid_dep                   0.372     0.355    0.002
+throughput                 5.830     6.595    0.075
+
+Well-visited states (>=10 visits): n=753
+Policy agreement with VI (raw action index) : 29.6% ± 0.9%
+Policy agreement with VI (functional)       : 79.8% ± 1.0%
+
+========================================================================
+EXPERIMENT 2 — Value Iteration convergence
+========================================================================
+ gamma | iterations to reach theta = 1e-2 / 1e-4 / 1e-6
+   0.8 | 19 / 40 / 61   (total 81 to 1e-8)
+   0.9 | 39 / 83 / 126   (total 170 to 1e-8)
+  0.95 | 78 / 168 / 258   (total 347 to 1e-8)
+  0.99 | 388 / 846 / 1305   (total 1763 to 1e-8)
+
+========================================================================
+EXPERIMENT 3 — Q-learning hyperparameters (3 seeds x 5000 episodes)
+========================================================================
+alpha (learning rate):
+  alpha = 0.05                 final-1000-episode mean reward = -1.975
+  alpha = 0.1                  final-1000-episode mean reward = -1.899
+  alpha = 0.3                  final-1000-episode mean reward = -1.812
+  alpha = 0.5                  final-1000-episode mean reward = -1.793
+gamma (discount factor):
+  gamma = 0.8   evaluated greedy-policy reward = -1.923
+  gamma = 0.95  evaluated greedy-policy reward = -1.763
+  gamma = 0.99  evaluated greedy-policy reward = -1.771
+epsilon (exploration):
+  eps = 0.05 (fixed)           final-1000-episode mean reward = -1.840
+  eps = 0.10 (fixed)           final-1000-episode mean reward = -1.849
+  eps = 0.30 (fixed)           final-1000-episode mean reward = -1.820
+  eps decay 1.0 -> 0.05        final-1000-episode mean reward = -1.899
+
+========================================================================
+EXPERIMENT 4 — Environment shift (tariff peak moves evening -> afternoon)
+========================================================================
+VI policy planned on OLD tariff, run on NEW tariff : -0.789 per day  (stale model!)
+VI re-planned with NEW tariff                      : -0.303 per day
+Q-learning after adapting through the shift        : -0.408 ± 0.019 per day
+=> VI needs the new model + full re-planning; QL adapts from experience.
+
+========================================================================
+EXPERIMENT 5 — Planning with a WRONG model
+========================================================================
+VI plans on transition tables mixed with uniform noise, then is evaluated on the TRUE environment.
+  model noise   0% : VI reward on true env = -1.566
+  model noise  10% : VI reward on true env = -1.566
+  model noise  20% : VI reward on true env = -1.583
+  model noise  30% : VI reward on true env = -1.595
+  model noise  50% : VI reward on true env = -1.659
+  Q-learning (learns the true env directly)         = -1.755
+
+Total runtime: 242.4 s
